@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ateliê Devaneio | Curadoria & Achados</title>
+  <style>
+    :root {
+      --bg: #0f0f12;
+      --surface: #18181d;
+      --surface-hover: #222229;
+      --border: #2c2c35;
+      --text: #f5f5f7;
+      --muted: #a0a0ab;
+      --accent: #e5e5e7;
+      --ml: #ffe600;
+      --ml-text: #111;
+      --amz: #ff9900;
+      --amz-text: #111;
+      --shp: #ee4d2d;
+      --shp-text: #fff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    header {
+      padding: 2.25rem 1.25rem 1.5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #16161c 0%, var(--bg) 100%);
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 0.4rem;
+      max-width: 520px;
+      margin-inline: auto;
+    }
+
+    .tabs-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: rgba(15, 15, 18, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.6rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.6rem 1.15rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .tab-btn.active[data-tab="ml"] {
+      background: var(--ml);
+      color: var(--ml-text);
+      border-color: var(--ml);
+    }
+
+    .tab-btn.active[data-tab="amazon"] {
+      background: var(--amz);
+      color: var(--amz-text);
+      border-color: var(--amz);
+    }
+
+    .tab-btn.active[data-tab="shopee"] {
+      background: var(--shp);
+      color: var(--shp-text);
+      border-color: var(--shp);
+    }
+
+    main {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 3.5rem;
+      flex: 1;
+    }
+
+    .section-head {
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .section-head h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .section-head span {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #464655;
+    }
+
+    .card-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: #23232a;
+      display: block;
+    }
+
+    .card-body {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 0.55rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .badge-ml { background: var(--ml); color: var(--ml-text); }
+    .badge-amazon { background: var(--amz); color: var(--amz-text); }
+    .badge-shopee { background: var(--shp); color: var(--shp-text); }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .card-footer {
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .price {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .btn-link {
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      background: var(--text);
+      color: #111;
+      transition: opacity 0.2s ease;
+    }
+
+    .btn-link:hover {
+      opacity: 0.85;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    footer a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Ateliê Devaneio</h1>
+    <p>Curadoria de achados para casa, setup gamer, livros e moda. Escolha uma aba abaixo para ver os itens.</p>
+  </header>
+
+  <nav class="tabs-wrapper" aria-label="Categorias">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="ml">Mercado Livre — Casa &amp; Decoração</button>
+      <button class="tab-btn" data-tab="amazon">Amazon — Games, PC &amp; Livros</button>
+      <button class="tab-btn" data-tab="shopee">Shopee — Roupas Femininas</button>
+    </div>
+  </nav>
+
+  <main>
+    <div class="section-head">
+      <h2 id="section-title">Casa &amp; Decoração</h2>
+      <span id="section-subtitle">Seleção Mercado Livre</span>
+    </div>
+    <div class="grid" id="product-grid"></div>
+  </main>
+
+  <footer>
+    <p>Links de afiliado oficiais. Os preços e estoques podem variar na plataforma.</p>
+    <p style="margin-top: 0.4rem;">
+      <a href="https://www.instagram.com/atelie_devaneio/" target="_blank" rel="noopener">Instagram @atelie_devaneio</a>
+      &nbsp;•&nbsp;
+      <a href="https://www.tiktok.com/@ateliedevaneio" target="_blank" rel="noopener">TikTok @ateliedevaneio</a>
+    </p>
+  </footer>
+
+  <script>
+    const categorias = {
+      ml: {
+        titulo: "Casa & Decoração",
+        subtitulo: "Seleção Mercado Livre • Prioridade entrega rápida",
+        badge: "Mercado Livre",
+        badgeClass: "badge-ml"
+      },
+      amazon: {
+        titulo: "Games, PC & Livros",
+        subtitulo: "Seleção Amazon • Setup, periféricos e leituras",
+        badge: "Amazon",
+        badgeClass: "badge-amazon"
+      },
+      shopee: {
+        titulo: "Roupas Femininas",
+        subtitulo: "Seleção Shopee • Curadoria em atualização",
+        badge: "Shopee",
+        badgeClass: "badge-shopee"
+      }
+    };
+
+    // EDITE SEUS PRODUTOS AQUI:
+    const produtos = [
+      // --- MERCADO LIVRE (CASA & DECORAÇÃO) ---
+      {
+        categoria: "ml",
+        titulo: "Luminária de Mesa Minimalista Sem Fio",
+        descricao: "Cria iluminação aconchegante sem bagunça de cabo na estante ou criado-mudo.",
+        preco: "R$ 89,90",
+        imagem: "https://via.placeholder.com/600x450/222229/f5f5f7?text=Foto+do+Produto+1",
+        link: "https://www.mercadolivre.com.br/"
+      },
+      {
+        categoria: "ml",
+        titulo: "Organizador de Bancada Compacto",
+        descricao: "Libera espaço visual na cozinha ou banheiro em segundos.",
+        preco: "R$ 64,90",
+        imagem: "https://via.placeholder.com/600x450/222229/f5f5f7?text=Foto+do+Produto+2",
+        link: "https://www.mercadolivre.com.br/"
+      },
+      {
+        categoria: "ml",
+        titulo: "Kit Potes Herméticos Empilháveis",
+        descricao: "Mantém mantimentos conservados e deixa o armário limpo.",
+        preco: "R$ 119,90",
+        imagem: "https://via.placeholder.com/600x450/222229/f5f5f7?text=Foto+do+Produto+3",
+        link: "https://www.mercadolivre.com.br/"
+      },
+
+      // --- AMAZON (GAMES, PC & LIVROS) ---
+      {
+        categoria: "amazon",
+        titulo: "Suporte Articulado para Monitor",
+        descricao: "Ganha espaço na mesa e melhora a postura no setup gamer ou trabalho.",
+        preco: "R$ 149,00",
+        imagem: "https://via.placeholder.com/600x450/222229/ff9900?text=Setup+%26+PC",
+        link: "https://www.amazon.com.br/"
+      },
+      {
+        categoria: "amazon",
+        titulo: "Livro em Destaque da Semana",
+        descricao: "Adicione aqui o link do seu livro, mangá ou guia favorito.",
+        preco: "R$ 49,90",
+        imagem: "https://via.placeholder.com/600x450/222229/ff9900?text=Livros",
+        link: "https://www.amazon.com.br/"
+      },
+
+      // --- SHOPEE (ROUPAS FEMININAS) ---
+      {
+        categoria: "shopee",
+        titulo: "Peça em Destaque — Em Breve",
+        descricao: "Espaço reservado para os primeiros achados de roupas femininas na Shopee.",
+        preco: "Ver preço",
+        imagem: "https://via.placeholder.com/600x450/222229/ee4d2d?text=Roupas+Femininas",
+        link: "https://shopee.com.br/"
+      }
+    ];
+
+    const grid = document.getElementById("product-grid");
+    const sectionTitle = document.getElementById("section-title");
+    const sectionSubtitle = document.getElementById("section-subtitle");
+    const buttons = document.querySelectorAll(".tab-btn");
+
+    function render(tabKey) {
+      const info = categorias[tabKey];
+      sectionTitle.textContent = info.titulo;
+      sectionSubtitle.textContent = info.subtitulo;
+
+      const filtrados = produtos.filter(p => p.categoria === tabKey);
+      grid.innerHTML = filtrados.map(item => `
+        <article class="card">
+          <img class="card-img" src="${item.imagem}" alt="${item.titulo}" loading="lazy" />
+          <div class="card-body">
+            <span class="badge ${info.badgeClass}">${info.badge}</span>
+            <h3 class="card-title">${item.titulo}</h3>
+            <p class="card-desc">${item.descricao}</p>
+            <div class="card-footer">
+              <span class="price">${item.preco}</span>
+              <a class="btn-link" href="${item.link}" target="_blank" rel="noopener noreferrer">Ver oferta</a>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        buttons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        render(btn.dataset.tab);
+      });
+    });
+
+    // Inicia na aba Mercado Livre — Casa & Decoração
+    render("ml");
+  </script>
+</body>
+</html>
