@@ -135,6 +135,8 @@
       font-weight: 600;
     }
 
+    .secao-topo { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+    .secao-subtitulo { color: #cbd5e1; font-size: 0.9rem; opacity: 1; }
     .section-head span {
       color: var(--muted);
       font-size: 0.88rem;
@@ -267,9 +269,9 @@
   </nav>
 
   <main>
-    <div class="section-head">
+    <div class="section-head secao-topo">
       <h2 id="section-title">Casa &amp; Decoração</h2>
-      <span id="section-subtitle">Seleção Mercado Livre</span>
+      <span id="section-subtitle" class="secao-subtitulo">Seleção Mercado Livre</span>
     </div>
     <div class="grid" id="product-grid"></div>
   </main>
@@ -354,6 +356,12 @@ const produtos = [
   {"categoria": "Moto", "titulo": "Pneu Michelin City Extra 80/100-18", "descricao": "Para CG, YBR, Factor e similares.", "preco": "", "imagem": "img/pneu-michelin-city-extra-80-100-18.jpg", "link": "https://meli.la/2s5dMdz"}
 ];
 
+    const produtosAmazon = [
+      {"categoria": "amazon", "titulo": "Exemplo Amazon", "descricao": "Substitua pelo produto real da Amazon.", "preco": "", "imagem": "img/exemplo-amazon.jpg", "link": "https://amzn.to/SEU_LINK"}
+    ];
+    const produtosShopee = [
+      {"categoria": "shopee", "titulo": "Exemplo Shopee", "descricao": "Substitua pelo produto real da Shopee.", "preco": "", "imagem": "img/exemplo-shopee.jpg", "link": "https://s.shopee.com.br/SEU_LINK"}
+    ];
     const grid = document.getElementById("product-grid");
     const sectionTitle = document.getElementById("section-title");
     const sectionSubtitle = document.getElementById("section-subtitle");
@@ -365,7 +373,7 @@ const produtos = [
       sectionTitle.textContent = info.titulo;
       sectionSubtitle.textContent = info.subtitulo;
 
-      const filtrados = produtos.filter(p => tabKey === "ml" ? (p.link || "").includes("meli.la") : p.categoria === tabKey);
+      const filtrados = tabKey === "amazon" ? produtosAmazon : tabKey === "shopee" ? produtosShopee : produtos.filter(p => (p.link || "").includes("meli.la"));
       renderizarProdutos(filtrados, info);
     }
     function renderizarProdutos(lista, info) {
