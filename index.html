@@ -367,13 +367,13 @@ const produtos = [
       const filtrados = produtos.filter(p => tabKey === "ml" ? (p.link || "").includes("meli.la") : p.categoria === tabKey);
       grid.innerHTML = filtrados.map(item => `
         <article class="card">
-          <img class="card-img" src="${item.imagem}" alt="${item.titulo}" loading="lazy" />
+          ${item.imagem && item.imagem.trim() ? `<img class="card-img" src="${item.imagem.trim()}" alt="${item.titulo}" loading="lazy" onerror="this.remove()" />` : ""}
           <div class="card-body">
             <span class="badge ${info.badgeClass}">${info.badge}</span>
             <h3 class="card-title">${item.titulo}</h3>
             <p class="card-desc">${item.descricao}</p>
             <div class="card-footer">
-              <span class="price">${item.preco}</span>
+              ${item.preco && item.preco.trim() ? `<span class="price">${item.preco.trim()}</span>` : ""}
               <a class="btn-link" href="${item.link}" target="_blank" rel="noopener noreferrer">Ver oferta</a>
             </div>
           </div>
