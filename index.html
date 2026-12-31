@@ -359,6 +359,7 @@ const produtos = [
     const sectionSubtitle = document.getElementById("section-subtitle");
     const buttons = document.querySelectorAll(".tab-btn");
 
+    function escapeHtml(valor) { return String(valor ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
     function render(tabKey) {
       const info = categorias[tabKey];
       sectionTitle.textContent = info.titulo;
@@ -367,11 +368,11 @@ const produtos = [
       const filtrados = produtos.filter(p => tabKey === "ml" ? (p.link || "").includes("meli.la") : p.categoria === tabKey);
       grid.innerHTML = filtrados.map(item => `
         <article class="card">
-          ${item.imagem && item.imagem.trim() ? `<img class="card-img" src="${item.imagem.trim()}" alt="${item.titulo}" loading="lazy" onerror="this.remove()" />` : ""}
+          ${item.imagem && item.imagem.trim() ? `<img class="card-img" src="${item.imagem.trim()}" alt="${escapeHtml(item.titulo)}" loading="lazy" onerror="this.remove()" />` : ""}
           <div class="card-body">
             <span class="badge ${info.badgeClass}">${info.badge}</span>
-            <h3 class="card-title">${item.titulo}</h3>
-            <p class="card-desc">${item.descricao}</p>
+            <h3 class="card-title">${escapeHtml(item.titulo)}</h3>
+            <p class="card-desc">${escapeHtml(item.descricao)}</p>
             <div class="card-footer">
               ${item.preco && item.preco.trim() ? `<span class="price">${item.preco.trim()}</span>` : ""}
               <a class="btn-link" href="${item.link}" target="_blank" rel="noopener noreferrer">Ver oferta</a>
