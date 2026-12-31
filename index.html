@@ -231,6 +231,15 @@
       transition: opacity 0.2s ease;
     }
 
+    .busca { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 0.55rem 1rem; font-size: 0.9rem; min-width: 220px; }
+    .destaques { width: 100%; max-width: 1080px; margin: 0 auto; padding: 1.25rem 1.25rem 0; }
+    .destaques h2 { font-size: 1.15rem; margin-bottom: 0.75rem; }
+    .destaques-grid { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 0.75rem; }
+    .destaques-grid .card { min-width: 220px; max-width: 220px; }
+    .badge-motivo { background: #2c2c35; color: #cbd5e1; text-transform: none; }
+    .card { min-height: 420px; }
+    .card-title { min-height: 2.6em; }
+    .card-footer { margin-top: auto; }
     .btn-link:hover {
       opacity: 0.85;
     }
@@ -268,10 +277,11 @@
     </div>
   </nav>
 
+  <section class="destaques" aria-label="Achados da Semana"><h2>Achados da Semana</h2><div class="destaques-grid" id="destaques-grid"></div></section>
   <main>
     <div class="section-head secao-topo">
       <h2 id="section-title">Casa &amp; Decoração</h2>
-      <span id="section-subtitle" class="secao-subtitulo">Seleção Mercado Livre</span>
+      <span id="section-subtitle" class="secao-subtitulo">Seleção Mercado Livre</span><input class="busca" id="busca" type="search" placeholder="Buscar por título ou categoria" aria-label="Buscar produtos" />
     </div>
     <div class="grid" id="product-grid"></div>
   </main>
@@ -356,9 +366,11 @@ const produtos = [
   {"categoria": "Moto", "titulo": "Pneu Michelin City Extra 80/100-18", "descricao": "Para CG, YBR, Factor e similares.", "preco": "", "imagem": "img/pneu-michelin-city-extra-80-100-18.jpg", "link": "https://meli.la/2s5dMdz"}
 ];
 
+    // ===== Dados: Amazon (exemplos — substituir pelos produtos reais) =====
     const produtosAmazon = [
       {"categoria": "amazon", "titulo": "Exemplo Amazon", "descricao": "Substitua pelo produto real da Amazon.", "preco": "", "imagem": "img/exemplo-amazon.jpg", "link": "https://amzn.to/SEU_LINK"}
     ];
+    // ===== Dados: Shopee (exemplos — substituir pelos produtos reais) =====
     const produtosShopee = [
       {"categoria": "shopee", "titulo": "Exemplo Shopee", "descricao": "Substitua pelo produto real da Shopee.", "preco": "", "imagem": "img/exemplo-shopee.jpg", "link": "https://s.shopee.com.br/SEU_LINK"}
     ];
@@ -368,20 +380,25 @@ const produtos = [
     const buttons = document.querySelectorAll(".tab-btn");
 
     function escapeHtml(valor) { return String(valor ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
-    function render(tabKey) {
+    // ===== Destaques da semana (motivo opcional, sem reescrever os 41) =====
+    const destaques = [{titulo:"Organizador de geladeira com alça e 4 divisórias",motivo:"Antes/depois fácil"},{titulo:"Kit 8 ganchos adesivos transparentes",motivo:"Sem furar parede"},{titulo:"Mini ventilador de mesa recarregável",motivo:"Demo rápida"},{titulo:"Jogo de toalhas Karsten 4 peças",motivo:"Toque macio"},{titulo:"Mop spray giratório reservatório 380 ml",motivo:"Limpeza visual"},{titulo:"Luminária barra LED com sensor de movimento recarregável",motivo:"Acende sozinha"},{titulo:"Dispenser de detergente 3 em 1 aço inox",motivo:"Pia organizada"}];
+    function renderDestaques() { const lista = destaques.map(d => { const item = produtos.find(p => p.titulo === d.titulo); return item ? {...item, motivo: d.motivo} : null; }).filter(Boolean); renderizarProdutos(lista, categorias.ml, document.getElementById("destaques-grid")); }
+    // ===== Estado, busca e hash routing (#mercado-livre, #amazon, #shopee, + /categoria-ou-busca) =====
+    let abaAtual = "ml"; let termoBusca = ""; const slugPorAba = {ml:"mercado-livre",amazon:"amazon",shopee:"shopee"}; const abaPorSlug = {"mercado-livre":"ml",amazon:"amazon",shopee:"shopee"};
+    function render(tabKey) { abaAtual = tabKey;
       const info = categorias[tabKey];
       sectionTitle.textContent = info.titulo;
       sectionSubtitle.textContent = info.subtitulo;
 
-      const filtrados = tabKey === "amazon" ? produtosAmazon : tabKey === "shopee" ? produtosShopee : produtos.filter(p => (p.link || "").includes("meli.la"));
+      const base = tabKey === "amazon" ? produtosAmazon : tabKey === "shopee" ? produtosShopee : produtos.filter(p => (p.link || "").includes("meli.la")); const termo = termoBusca.trim().toLowerCase(); const filtrados = termo ? base.filter(p => (p.titulo + " " + p.categoria).toLowerCase().includes(termo)) : base; history.replaceState(null, "", "#" + slugPorAba[tabKey] + (termo ? "/" + encodeURIComponent(termoBusca.trim()) : ""));
       renderizarProdutos(filtrados, info);
     }
-    function renderizarProdutos(lista, info) {
-      grid.innerHTML = lista.map(item => `
+    function renderizarProdutos(lista, info, container) {
+      (container || grid).innerHTML = lista.map(item => `
         <article class="card">
           ${item.imagem && item.imagem.trim() ? `<img class="card-img" src="${escapeHtml(item.imagem.trim())}" alt="${escapeHtml(item.titulo)}" loading="lazy" onerror="this.remove()" />` : ""}
           <div class="card-body">
-            <span class="badge ${info.badgeClass}">${info.badge}</span> <span class="badge">${escapeHtml(item.categoria)}</span>
+            <span class="badge ${info.badgeClass}">${info.badge}</span> <span class="badge">${escapeHtml(item.categoria)}</span>${item.motivo ? ` <span class="badge badge-motivo">${escapeHtml(item.motivo)}</span>` : ""}
             <h3 class="card-title">${escapeHtml(item.titulo)}</h3>
             <p class="card-desc">${escapeHtml(item.descricao)}</p>
             <div class="card-footer">
@@ -402,7 +419,8 @@ const produtos = [
     });
 
     // Inicia na aba Mercado Livre — Casa & Decoração
-    render("ml");
+    document.getElementById("busca").addEventListener("input", e => { termoBusca = e.target.value; render(abaAtual); });
+    (function iniciarPeloHash() { const partes = location.hash.replace(/^#/, "").split("/"); const aba = abaPorSlug[partes[0]] || "ml"; termoBusca = partes[1] ? decodeURIComponent(partes[1]) : ""; document.getElementById("busca").value = termoBusca; buttons.forEach(b => b.classList.toggle("active", b.dataset.tab === aba)); renderDestaques(); render(aba); })();
   </script>
 </body>
 </html>
