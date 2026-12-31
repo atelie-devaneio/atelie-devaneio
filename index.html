@@ -366,16 +366,19 @@ const produtos = [
       sectionSubtitle.textContent = info.subtitulo;
 
       const filtrados = produtos.filter(p => tabKey === "ml" ? (p.link || "").includes("meli.la") : p.categoria === tabKey);
-      grid.innerHTML = filtrados.map(item => `
+      renderizarProdutos(filtrados, info);
+    }
+    function renderizarProdutos(lista, info) {
+      grid.innerHTML = lista.map(item => `
         <article class="card">
-          ${item.imagem && item.imagem.trim() ? `<img class="card-img" src="${item.imagem.trim()}" alt="${escapeHtml(item.titulo)}" loading="lazy" onerror="this.remove()" />` : ""}
+          ${item.imagem && item.imagem.trim() ? `<img class="card-img" src="${escapeHtml(item.imagem.trim())}" alt="${escapeHtml(item.titulo)}" loading="lazy" onerror="this.remove()" />` : ""}
           <div class="card-body">
-            <span class="badge ${info.badgeClass}">${info.badge}</span>
+            <span class="badge ${info.badgeClass}">${info.badge}</span> <span class="badge">${escapeHtml(item.categoria)}</span>
             <h3 class="card-title">${escapeHtml(item.titulo)}</h3>
             <p class="card-desc">${escapeHtml(item.descricao)}</p>
             <div class="card-footer">
-              ${item.preco && item.preco.trim() ? `<span class="price">${item.preco.trim()}</span>` : ""}
-              <a class="btn-link" href="${item.link}" target="_blank" rel="noopener noreferrer">Ver oferta</a>
+              ${item.preco && item.preco.trim() ? `<span class="price">${escapeHtml(item.preco.trim())}</span>` : ""}
+              <a class="btn-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">Ver oferta</a>
             </div>
           </div>
         </article>
