@@ -364,7 +364,7 @@ const produtos = [
       sectionTitle.textContent = info.titulo;
       sectionSubtitle.textContent = info.subtitulo;
 
-      const filtrados = produtos.filter(p => p.categoria === tabKey);
+      const filtrados = produtos.filter(p => tabKey === "ml" ? (p.link || "").includes("meli.la") : p.categoria === tabKey);
       grid.innerHTML = filtrados.map(item => `
         <article class="card">
           <img class="card-img" src="${item.imagem}" alt="${item.titulo}" loading="lazy" />
